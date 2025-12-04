@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Verify Student{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+	<div class="col-md-6">
+		<div class="card">
+			<div class="card-header bg-primary text-white">
+				<h4 class="mb-0">🎓 Student Verification</h4>
+			</div>
+			<div class="card-body">
+				<p class="text-muted">Verify your student status to access all features of the Lost & Found portal.</p>
+				
+				{% if error %}
+				<div class="alert alert-danger">{{ error }}</div>
+				{% endif %}
+				
+				<form method="post">
+					{% csrf_token %}
+					<div class="mb-3">
+						<label class="form-label">Roll Number *</label>
+						<input type="text" class="form-control" name="roll_number" required placeholder="e.g., CS101">
+					</div>
+					<div class="mb-3">
+						<label class="form-label">Email Address *</label>
+						<input type="email" class="form-control" name="email" required placeholder="your.email@college.edu">
+					</div>
+					<div class="d-grid">
+						<button type="submit" class="btn btn-primary">Verify Student Status</button>
+					</div>
+				</form>
+				
+				<hr>
+				<div class="text-center">
+					<p class="text-muted">Don't have a student account?</p>
+					<a href="{% url 'signup' %}" class="btn btn-outline-primary">Sign Up</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}

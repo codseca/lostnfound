@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Admin - Add Student{% endblock %}
+{% block content %}
+<h1>Add New Student (Admin)</h1>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="row">
+	<div class="col-md-6">
+		<form method="post" class="mt-3">
+			{% csrf_token %}
+			<div class="mb-3">
+				<label class="form-label">Full Name *</label>
+				<input class="form-control" name="name" required placeholder="e.g., John Doe">
+			</div>
+			<div class="mb-3">
+				<label class="form-label">Roll Number *</label>
+				<input class="form-control" name="roll" required placeholder="e.g., CS101">
+			</div>
+			<div class="mb-3">
+				<label class="form-label">Email *</label>
+				<input type="email" class="form-control" name="email" required placeholder="e.g., john@college.edu">
+			</div>
+			<div class="mb-3">
+				<label class="form-label">Additional Details</label>
+				<textarea class="form-control" name="details" rows="3" placeholder="e.g., First year, Computer Science"></textarea>
+			</div>
+			<div class="d-grid gap-2 d-md-flex">
+				<button class="btn btn-success" type="submit">Add Student</button>
+				<a href="{% url 'admin_student_list' %}" class="btn btn-secondary">Cancel</a>
+			</div>
+		</form>
+	</div>
+	<div class="col-md-6">
+		<div class="card">
+			<div class="card-body">
+				<h5 class="card-title">Instructions</h5>
+				<ul>
+					<li>All fields marked with * are required</li>
+					<li>Roll number must be unique</li>
+					<li>Email will be used for verification</li>
+					<li>Students can later verify themselves using their roll number</li>
+				</ul>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}

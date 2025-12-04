@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+	<h1>Admin Dashboard</h1>
+	{% if user.is_superuser %}
+		<div>
+			<a href="{% url 'admin_student_list' %}" class="btn btn-info">Manage Students</a>
+			<a href="{% url 'item_list' %}" class="btn btn-secondary">View Public Items</a>
+		</div>
+	{% endif %}
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+	<div class="col-md-3">
+		<div class="card bg-warning text-white">
+			<div class="card-body">
+				<h5 class="card-title">Pending Items</h5>
+				<h2>{{ pending_items }}</h2>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-3">
+		<div class="card bg-success text-white">
+			<div class="card-body">
+				<h5 class="card-title">Verified Items</h5>
+				<h2>{{ verified_items }}</h2>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-3">
+		<div class="card bg-primary text-white">
+			<div class="card-body">
+				<h5 class="card-title">Claimed Items</h5>
+				<h2>{{ claimed_items }}</h2>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-3">
+		<div class="card bg-info text-white">
+			<div class="card-body">
+				<h5 class="card-title">Total Items</h5>
+				<h2>{{ items|length }}</h2>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Items List -->
+<h3>All Items</h3>
+<div class="table-responsive">
+	<table class="table table-striped">
+		<thead>
+			<tr>
+				<th>ID</th>
+				<th>Name</th>
+				<th>Status</th>
+				<th>Admin Status</th>
+				<th>Posted By</th>
+				<th>Created</th>
+				<th>Actions</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for item in items %}
+			<tr>
+				<td>{{ item.id }}</td>
+				<td>{{ item.name }}</td>
+				<td>
+					<span class="badge bg-{% if item.status == 'lost' %}danger{% else %}success{% endif %}">
+						{{ item.status|title }}
+					</span>
+				</td>
+				<td>
+					<span class="badge bg-{% if item.admin_status == 'pending' %}warning{% elif item.admin_status == 'verified' %}success{% elif item.admin_status == 'claimed' %}primary{% else %}secondary{% endif %}">
+						{{ item.get_admin_status_display }}
+					</span>
+				</td>
+				<td>{{ item.user.username }}</td>
+				<td>{{ item.created_at|date:"M d, Y" }}</td>
+				<td>
+					<a href="{% url 'admin_verify_item' item.id %}" class="btn btn-sm btn-warning">Verify</a>
+					<a href="{% url 'admin_update_status' item.id %}" class="btn btn-sm btn-info">Update Status</a>
+				</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+	<div class="col-md-6">
+		<div class="card">
+			<div class="card-header bg-warning text-white">
+				<h4 class="mb-0">👨‍💼 Administrator Login</h4>
+			</div>
+			<div class="card-body">
+				<p class="text-muted mb-3">Administrators can access the admin panel to verify items and manage the system.</p>
+				
+				<form method="post">
+					{% csrf_token %}
+					<div class="mb-3">
+						<label class="form-label">Admin Username</label>
+						<input type="text" class="form-control" name="username" required placeholder="Enter admin username">
+					</div>
+					<div class="mb-3">
+						<label class="form-label">Admin Password</label>
+						<input type="password" class="form-control" name="password" required placeholder="Enter admin password">
+					</div>
+					<button type="submit" class="btn btn-warning w-100">🔑 Admin Login</button>
+				</form>
+				
+				<hr>
+				<div class="text-center">
+					<p class="mb-2">Are you a student?</p>
+					<a href="{% url 'dashboard' %}" class="btn btn-outline-primary">🎓 Student Entry</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}

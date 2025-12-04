@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Contact Owner - {{ item.name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+	<div class="col-md-8">
+		<div class="card">
+			<div class="card-header bg-info text-white">
+				<h4 class="mb-0">📧 Contact Item Owner</h4>
+			</div>
+			<div class="card-body">
+				<div class="row mb-4">
+					<div class="col-md-4">
+						{% if item.photo %}
+						<img src="{{ item.photo.url }}" class="img-fluid rounded" alt="{{ item.name }}">
+						{% endif %}
+					</div>
+					<div class="col-md-8">
+						<h5>{{ item.name }}</h5>
+						<p class="text-muted">{{ item.description }}</p>
+						
+						<div class="alert alert-info">
+							<h6>📋 Contact Information:</h6>
+							{% if contact_info.email %}
+							<p class="mb-1"><strong>📧 Email:</strong> {{ contact_info.email }}</p>
+							{% endif %}
+							{% if contact_info.phone %}
+							<p class="mb-0"><strong>📱 Phone:</strong> {{ contact_info.phone }}</p>
+							{% endif %}
+							{% if contact_info.full_access %}
+							<small class="text-muted">You have full access to contact information.</small>
+							{% else %}
+							<small class="text-muted">Contact information is available for verified items only.</small>
+							{% endif %}
+						</div>
+					</div>
+				</div>
+				
+				<hr>
+				
+				<form method="post">
+					{% csrf_token %}
+					<div class="mb-3">
+						<label for="message" class="form-label">Your Message</label>
+						<textarea class="form-control" id="message" name="message" rows="5" placeholder="Write your message to the item owner..."></textarea>
+						<div class="form-text">This message will be sent to {{ item.user.username }} about their lost item.</div>
+					</div>
+					
+					<div class="alert alert-warning">
+						<h6>💡 Tips for contacting:</h6>
+						<ul class="mb-0">
+							<li>Be specific about which item you're referring to</li>
+							<li>Provide your contact information</li>
+							<li>Describe how you can prove ownership</li>
+							<li>Suggest a meeting location and time</li>
+						</ul>
+					</div>
+					
+					<div class="d-grid gap-2 d-md-flex">
+						<button type="submit" class="btn btn-primary btn-lg">
+							📤 Send Message
+						</button>
+						<a href="{% url 'item_detail' item.id %}" class="btn btn-outline-secondary btn-lg">
+							← Back to Item
+						</a>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}

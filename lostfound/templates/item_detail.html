@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.name }} - Lost & Found{% endblock %}
+{% block content %}
+<div class="row">
+	<div class="col-md-8">
+		<div class="card">
+			{% if item.photo %}
+			<img src="{{ item.photo.url }}" class="card-img-top" alt="{{ item.name }}" style="max-height: 400px; object-fit: cover;">
+			{% endif %}
+			<div class="card-body">
+				<div class="d-flex justify-content-between align-items-start mb-3">
+					<h1 class="card-title">{{ item.name }}</h1>
+					<div>
+						<span class="badge bg-{% if item.status == 'lost' %}danger{% else %}success{% endif %} fs-6">
+							{% if item.status == 'lost' %}🔍 Lost{% else %}✅ Found{% endif %}
+						</span>
+						<span class="badge bg-{% if item.admin_status == 'pending' %}warning{% elif item.admin_status == 'verified' %}success{% elif item.admin_status == 'claimed' %}primary{% else %}secondary{% endif %} fs-6">
+							{% if item.admin_status == 'pending' %}⏳ Pending{% elif item.admin_status == 'verified' %}✅ Verified{% elif item.admin_status == 'claimed' %}📦 Claimed{% else %}❌ Closed{% endif %}
+						</span>
+					</div>
+				</div>
+				
+				<div class="row mb-4">
+					<div class="col-md-6">
+						<h5>📝 Description</h5>
+						<p class="text-muted">{{ item.description }}</p>
+						
+						{% if item.unique_features %}
+						<h5>🎯 Unique Features</h5>
+						<p class="text-muted">{{ item.unique_features }}</p>
+						{% endif %}
+					</div>
+					<div class="col-md-6">
+						<h5>📋 Details</h5>
+						<ul class="list-unstyled">
+							<li><strong>Category:</strong> {{ item.get_category_display }}</li>
+							{% if item.estimated_value %}
+							<li><strong>Estimated Value:</strong> ${{ item.estimated_value }}</li>
+							{% endif %}
+							{% if item.status == 'found' and item.location_found %}
+							<li><strong>📍 Found at:</strong> {{ item.location_found }}</li>
+							{% elif item.status == 'lost' and item.location_lost %}
+							<li><strong>📍 Lost at:</strong> {{ item.location_lost }}</li>
+							{% endif %}
+							<li><strong>📅 Posted:</strong> {{ item.created_at|date:"M d, Y H:i" }}</li>
+							<li><strong>👤 Posted by:</strong> {{ item.user.username }}</li>
+							{% if item.verified_at %}
+							<li><strong>✅ Verified:</strong> {{ item.verified_at|date:"M d, Y H:i" }}</li>
+							{% endif %}
+							{% if item.claimed_by %}
+							<li><strong>📦 Claimed by:</strong> {{ item.claimed_by.username }}</li>
+							{% endif %}
+						</ul>
+					</div>
+				</div>
+				
+				<div class="d-flex gap-2 flex-wrap">
+					{% if item.status == 'found' and item.admin_status == 'verified' and user.is_authenticated %}
+						{% if not item.claimed_by %}
+							<a href="{% url 'claim_item' item.id %}" class="btn btn-success">📦 Claim This Item</a>
+						{% else %}
+							<span class="btn btn-secondary disabled">📦 Already Claimed by {{ item.claimed_by.username }}</span>
+						{% endif %}
+					{% elif item.status == 'found' and item.admin_status == 'pending' %}
+						<span class="btn btn-warning disabled">⏳ Pending Admin Verification</span>
+					{% endif %}
+					
+					{% if item.status == 'lost' and item.admin_status == 'verified' and user.is_authenticated %}
+						<a href="{% url 'contact_owner' item.id %}" class="btn btn-info">📧 Contact Owner</a>
+					{% elif item.status == 'lost' and item.admin_status == 'pending' %}
+						<span class="btn btn-warning disabled">⏳ Pending Admin Verification</span>
+					{% endif %}
+					
+					{% if user == item.user or user.is_superuser %}
+						<a class="btn btn-outline-danger" href="{% url 'delete_item' item.id %}" onclick="return confirm('Are you sure?')">🗑️ Delete</a>
+					{% endif %}
+					
+					<a href="{% url 'item_list' %}" class="btn btn-outline-secondary">← Back to Items</a>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<div class="col-md-4">
+		{% if matching_items %}
+		<div class="card mb-4">
+			<div class="card-header">
+				<h5 class="mb-0">🔍 Similar Items</h5>
+			</div>
+			<div class="card-body">
+				{% for match in matching_items %}
+				<div class="border-bottom pb-2 mb-2">
+					<h6><a href="{% url 'item_detail' match.id %}">{{ match.name }}</a></h6>
+					<small class="text-muted">{{ match.description|truncatewords:10 }}</small>
+					<br>
+					<span class="badge bg-{% if match.status == 'lost' %}danger{% else %}success{% endif %} badge-sm">
+						{{ match.status|title }}
+					</span>
+				</div>
+				{% endfor %}
+			</div>
+		</div>
+		{% endif %}
+		
+		{% if item.contact_email or item.contact_phone %}
+		<div class="card">
+			<div class="card-header">
+				<h5 class="mb-0">📞 Contact Information</h5>
+			</div>
+			<div class="card-body">
+				{% if item.contact_email %}
+				<p><strong>📧 Email:</strong> {{ item.contact_email }}</p>
+				{% endif %}
+				{% if item.contact_phone %}
+				<p><strong>📱 Phone:</strong> {{ item.contact_phone }}</p>
+				{% endif %}
+			</div>
+		</div>
+		{% endif %}
+	</div>
+</div>
+{% endblock %}

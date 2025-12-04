@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}Report Item{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+	<div class="col-md-8">
+		<div class="card">
+			<div class="card-header bg-primary text-white">
+				<h4 class="mb-0">📝 Report Lost or Found Item</h4>
+			</div>
+			<div class="card-body">
+				<form method="post" enctype="multipart/form-data">
+					{% csrf_token %}
+					
+					<div class="row">
+						<div class="col-md-6">
+							<div class="mb-3">
+								<label class="form-label">{{ form.name.label }} *</label>
+								{{ form.name }}
+								{% if form.name.help_text %}
+								<div class="form-text">{{ form.name.help_text }}</div>
+								{% endif %}
+								{% if form.name.errors %}
+								<div class="text-danger">{{ form.name.errors.0 }}</div>
+								{% endif %}
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="mb-3">
+								<label class="form-label">{{ form.category.label }} *</label>
+								{{ form.category }}
+								{% if form.category.errors %}
+								<div class="text-danger">{{ form.category.errors.0 }}</div>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+					
+					<div class="mb-3">
+						<label class="form-label">{{ form.status.label }} *</label>
+						{{ form.status }}
+						{% if form.status.errors %}
+						<div class="text-danger">{{ form.status.errors.0 }}</div>
+						{% endif %}
+					</div>
+					
+					<div class="mb-3">
+						<label class="form-label">{{ form.description.label }} *</label>
+						{{ form.description }}
+						{% if form.description.help_text %}
+						<div class="form-text">{{ form.description.help_text }}</div>
+						{% endif %}
+						{% if form.description.errors %}
+						<div class="text-danger">{{ form.description.errors.0 }}</div>
+						{% endif %}
+					</div>
+					
+					<div class="mb-3">
+						<label class="form-label">{{ form.photo.label }}</label>
+						{{ form.photo }}
+						{% if form.photo.help_text %}
+						<div class="form-text">{{ form.photo.help_text }}</div>
+						{% endif %}
+						{% if form.photo.errors %}
+						<div class="text-danger">{{ form.photo.errors.0 }}</div>
+						{% endif %}
+					</div>
+					
+					<div class="row">
+						<div class="col-md-6">
+							<div class="mb-3">
+								<label class="form-label">{{ form.location_found.label }}</label>
+								{{ form.location_found }}
+								{% if form.location_found.help_text %}
+								<div class="form-text">{{ form.location_found.help_text }}</div>
+								{% endif %}
+								{% if form.location_found.errors %}
+								<div class="text-danger">{{ form.location_found.errors.0 }}</div>
+								{% endif %}
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="mb-3">
+								<label class="form-label">{{ form.location_lost.label }}</label>
+								{{ form.location_lost }}
+								{% if form.location_lost.help_text %}
+								<div class="form-text">{{ form.location_lost.help_text }}</div>
+								{% endif %}
+								{% if form.location_lost.errors %}
+								<div class="text-danger">{{ form.location_lost.errors.0 }}</div>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+					
+					<div class="mb-3">
+						<label class="form-label">{{ form.unique_features.label }}</label>
+						{{ form.unique_features }}
+						{% if form.unique_features.help_text %}
+						<div class="form-text">{{ form.unique_features.help_text }}</div>
+						{% endif %}
+						{% if form.unique_features.errors %}
+						<div class="text-danger">{{ form.unique_features.errors.0 }}</div>
+						{% endif %}
+					</div>
+					
+					<div class="mb-3">
+						<label class="form-label">{{ form.estimated_value.label }}</label>
+						{{ form.estimated_value }}
+						{% if form.estimated_value.errors %}
+						<div class="text-danger">{{ form.estimated_value.errors.0 }}</div>
+						{% endif %}
+					</div>
+					
+					<div class="alert alert-info">
+						<h6>📋 Contact Information (Auto-filled)</h6>
+						<p class="mb-0">Your contact information will be automatically filled based on your student profile.</p>
+					</div>
+					
+					<div class="d-grid gap-2 d-md-flex justify-content-md-end">
+						<a href="{% url 'student_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+						<button type="submit" class="btn btn-primary">📝 Report Item</button>
+					</div>
+				</form>
+			</div>
+		</div>
+		
+		<div class="card mt-3">
+			<div class="card-body">
+				<h6>💡 Tips for Better Results:</h6>
+				<ul class="mb-0">
+					<li><strong>📸 Take clear photos</strong> - Include multiple angles if possible</li>
+					<li><strong>📝 Be specific</strong> - Include brand, color, size, and unique features</li>
+					<li><strong>📍 Location matters</strong> - Specify exact location where item was lost/found</li>
+					<li><strong>⏰ Report quickly</strong> - The sooner you report, the better chance of finding</li>
+				</ul>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}

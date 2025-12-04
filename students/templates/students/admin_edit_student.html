@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Admin - Edit Student{% endblock %}
+{% block content %}
+<h1>Edit Student: {{ student.name }}</h1>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="row">
+	<div class="col-md-6">
+		<form method="post" class="mt-3">
+			{% csrf_token %}
+			<div class="mb-3">
+				<label class="form-label">Full Name *</label>
+				<input class="form-control" name="name" value="{{ student.name }}" required>
+			</div>
+			<div class="mb-3">
+				<label class="form-label">Roll Number *</label>
+				<input class="form-control" name="roll" value="{{ student.roll }}" required>
+			</div>
+			<div class="mb-3">
+				<label class="form-label">Email *</label>
+				<input type="email" class="form-control" name="email" value="{{ student.email|default:'' }}" required>
+			</div>
+			<div class="mb-3">
+				<label class="form-label">Additional Details</label>
+				<textarea class="form-control" name="details" rows="3">{{ student.details }}</textarea>
+			</div>
+			<div class="d-grid gap-2 d-md-flex">
+				<button class="btn btn-primary" type="submit">Update Student</button>
+				<a href="{% url 'admin_student_list' %}" class="btn btn-secondary">Cancel</a>
+			</div>
+		</form>
+	</div>
+	<div class="col-md-6">
+		<div class="card">
+			<div class="card-body">
+				<h5 class="card-title">Student Information</h5>
+				<p><strong>ID:</strong> {{ student.id }}</p>
+				<p><strong>Current Name:</strong> {{ student.name }}</p>
+				<p><strong>Current Roll:</strong> {{ student.roll }}</p>
+				<p><strong>Current Email:</strong> {{ student.email|default:"Not provided" }}</p>
+				<p><strong>Details:</strong> {{ student.details }}</p>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}

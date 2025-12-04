@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.name }} - Item Details{% endblock %}
+{% block content %}
+<div class="row">
+	<div class="col-md-8">
+		<div class="card">
+			<div class="card-header d-flex justify-content-between align-items-center">
+				<h4 class="mb-0">{{ item.name }}</h4>
+				<div>
+					{% if item.admin_status == 'pending' %}
+					<span class="badge bg-warning">⏳ Pending Verification</span>
+					{% elif item.admin_status == 'verified' %}
+					<span class="badge bg-success">✅ Verified</span>
+					{% elif item.admin_status == 'claimed' %}
+					<span class="badge bg-info">📦 Claimed</span>
+					{% else %}
+					<span class="badge bg-secondary">🔒 Closed</span>
+					{% endif %}
+				</div>
+			</div>
+			<div class="card-body">
+				{% if item.photo %}
+				<div class="text-center mb-4">
+					<img src="{{ item.photo.url }}" class="img-fluid rounded" alt="{{ item.name }}" style="max-height: 400px;">
+				</div>
+				{% endif %}
+				
+				<div class="row mb-4">
+					<div class="col-md-6">
+						<h6>📋 Basic Information</h6>
+						<ul class="list-unstyled">
+							<li><strong>Name:</strong> {{ item.name }}</li>
+							<li><strong>Category:</strong> {{ item.get_category_display }}</li>
+							<li><strong>Status:</strong> 
+								<span class="badge bg-{% if item.status == 'lost' %}danger{% else %}success{% endif %}">
+									{{ item.status|title }}
+								</span>
+							</li>
+							<li><strong>Reported by:</strong> {{ item.user.first_name|default:item.user.username }}</li>
+							<li><strong>Date:</strong> {{ item.created_at|date:"F d, Y" }}</li>
+						</ul>
+					</div>
+					<div class="col-md-6">
+						<h6>📍 Location Information</h6>
+						<ul class="list-unstyled">
+							{% if item.location_found %}
+							<li><strong>Found at:</strong> {{ item.location_found }}</li>
+							{% endif %}
+							{% if item.location_lost %}
+							<li><strong>Lost at:</strong> {{ item.location_lost }}</li>
+							{% endif %}
+							{% if item.estimated_value %}
+							<li><strong>Estimated Value:</strong> ₹{{ item.estimated_value }}</li>
+							{% endif %}
+						</ul>
+					</div>
+				</div>
+				
+				<div class="mb-4">
+					<h6>📝 Description</h6>
+					<p>{{ item.description|linebreaks }}</p>
+				</div>
+				
+				{% if item.unique_features %}
+				<div class="mb-4">
+					<h6>🔍 Unique Features</h6>
+					<p>{{ item.unique_features|linebreaks }}</p>
+				</div>
+				{% endif %}
+				
+				<!-- Action Buttons -->
+				<div class="d-flex gap-2 flex-wrap">
+					{% if item.status == 'found' and item.admin_status == 'verified' and not item.claimed_by %}
+					<a href="{% url 'claim_item' item.id %}" class="btn btn-success">📦 Claim This Item</a>
+					{% elif item.status == 'found' and item.claimed_by %}
+					<span class="btn btn-secondary disabled">📦 Already Claimed by {{ item.claimed_by.first_name|default:item.claimed_by.username }}</span>
+					{% elif item.status == 'found' and item.admin_status == 'pending' %}
+					<span class="btn btn-warning disabled">⏳ Pending Admin Verification</span>
+					{% endif %}
+					
+					{% if item.status == 'lost' and item.admin_status == 'verified' %}
+					<a href="{% url 'contact_owner' item.id %}" class="btn btn-info">📧 Contact Owner</a>
+					{% elif item.status == 'lost' and item.admin_status == 'pending' %}
+					<span class="btn btn-warning disabled">⏳ Pending Admin Verification</span>
+					{% endif %}
+					
+					<a href="{% url 'student_dashboard' %}" class="btn btn-outline-secondary">← Back to Dashboard</a>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<div class="col-md-4">
+		<!-- Potential Matches -->
+		{% if matching_items %}
+		<div class="card">
+			<div class="card-header">
+				<h5 class="mb-0">🔍 Potential Matches</h5>
+			</div>
+			<div class="card-body">
+				{% for match in matching_items %}
+				<div class="border-bottom pb-3 mb-3">
+					<h6>
+						<a href="{% url 'student_item_detail' match.id %}" class="text-decoration-none">{{ match.name }}</a>
+					</h6>
+					<p class="text-muted small">{{ match.description|truncatewords:10 }}</p>
+					<div class="d-flex gap-2">
+						<span class="badge bg-{% if match.status == 'lost' %}danger{% else %}success{% endif %} badge-sm">
+							{{ match.status|title }}
+						</span>
+						<span class="badge bg-info badge-sm">{{ match.get_category_display }}</span>
+					</div>
+				</div>
+				{% endfor %}
+			</div>
+		</div>
+		{% endif %}
+		
+		<!-- Quick Actions -->
+		<div class="card">
+			<div class="card-header">
+				<h5 class="mb-0">⚡ Quick Actions</h5>
+			</div>
+			<div class="card-body">
+				<div class="d-grid gap-2">
+					<a href="{% url 'student_add_item' %}" class="btn btn-primary">📝 Report New Item</a>
+					<a href="{% url 'item_list' %}" class="btn btn-outline-primary">🔍 Browse All Items</a>
+					<a href="{% url 'student_dashboard' %}" class="btn btn-outline-secondary">🏠 Dashboard</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}

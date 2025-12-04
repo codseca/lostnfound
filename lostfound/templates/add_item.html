@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}Report Item{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+	<div class="col-md-10">
+		<div class="card">
+			<div class="card-header bg-primary text-white">
+				<h3 class="mb-0">📝 Report Lost or Found Item</h3>
+			</div>
+			<div class="card-body">
+				<form method="post" enctype="multipart/form-data">
+					{% csrf_token %}
+					
+					<div class="row">
+						<div class="col-md-6">
+							<div class="mb-3">
+								<label class="form-label">Item Name *</label>
+								{{ form.name }}
+								{% if form.name.help_text %}
+									<div class="form-text">{{ form.name.help_text }}</div>
+								{% endif %}
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="mb-3">
+								<label class="form-label">Category *</label>
+								{{ form.category }}
+							</div>
+						</div>
+					</div>
+					
+					<div class="mb-3">
+						<label class="form-label">Status *</label>
+						{{ form.status }}
+					</div>
+					
+					<div class="mb-3">
+						<label class="form-label">Description *</label>
+						{{ form.description }}
+						{% if form.description.help_text %}
+							<div class="form-text">{{ form.description.help_text }}</div>
+						{% endif %}
+					</div>
+					
+					<div class="mb-3">
+						<label class="form-label">Photo</label>
+						{{ form.photo }}
+						{% if form.photo.help_text %}
+							<div class="form-text">{{ form.photo.help_text }}</div>
+						{% endif %}
+					</div>
+					
+					<div class="row">
+						<div class="col-md-6">
+							<div class="mb-3">
+								<label class="form-label">Contact Email</label>
+								{{ form.contact_email }}
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="mb-3">
+								<label class="form-label">Contact Phone</label>
+								{{ form.contact_phone }}
+							</div>
+						</div>
+					</div>
+					
+					<div class="row">
+						<div class="col-md-6">
+							<div class="mb-3">
+								<label class="form-label">Location Found</label>
+								{{ form.location_found }}
+								<div class="form-text">Where was this item found? (for found items)</div>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="mb-3">
+								<label class="form-label">Location Lost</label>
+								{{ form.location_lost }}
+								<div class="form-text">Where did you lose it? (for lost items)</div>
+							</div>
+						</div>
+					</div>
+					
+					<div class="row">
+						<div class="col-md-6">
+							<div class="mb-3">
+								<label class="form-label">Estimated Value</label>
+								<div class="input-group">
+									<span class="input-group-text">$</span>
+									{{ form.estimated_value }}
+								</div>
+								<div class="form-text">Optional - estimated value of the item</div>
+							</div>
+						</div>
+					</div>
+					
+					<div class="mb-3">
+						<label class="form-label">Unique Features</label>
+						{{ form.unique_features }}
+						{% if form.unique_features.help_text %}
+							<div class="form-text">{{ form.unique_features.help_text }}</div>
+						{% endif %}
+					</div>
+					
+					<div class="alert alert-info">
+						<h6>💡 Tips for better results:</h6>
+						<ul class="mb-0">
+							<li>Upload a clear photo of the item</li>
+							<li>Provide detailed description including color, brand, size</li>
+							<li>Include unique features like scratches, stickers, or damage</li>
+							<li>Provide contact information so people can reach you</li>
+						</ul>
+					</div>
+					
+					<div class="d-grid gap-2 d-md-flex">
+						<button type="submit" class="btn btn-success btn-lg">
+							📤 Submit Report
+						</button>
+						<a href="{% url 'item_list' %}" class="btn btn-outline-secondary btn-lg">
+							← Back to Items
+						</a>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Welcome - Campus Lost & Found{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+	<div class="col-md-8">
+		<div class="text-center mb-5">
+			<h1 class="display-4 mb-4">🏫 CIT Campus Lost & Found</h1>
+			<p class="lead">Welcome to CIT's official Lost & Found portal. Enter your details to access the system.</p>
+		</div>
+		
+		<!-- Student Entry Form -->
+		<div class="card">
+			<div class="card-header bg-primary text-white">
+				<h4 class="mb-0">🎓 Student Entry</h4>
+			</div>
+			<div class="card-body">
+				<form method="post" action="{% url 'student_entry' %}">
+					{% csrf_token %}
+					<div class="mb-3">
+						<label class="form-label">Full Name *</label>
+						<input type="text" class="form-control" name="student_name" required placeholder="Enter your full name">
+					</div>
+					<div class="mb-3">
+						<label class="form-label">Roll Number *</label>
+						<input type="text" class="form-control" name="roll_number" required placeholder="e.g., 2303 7176 23 331 026">
+						<div class="form-text">Format: Year CollegeCode BranchCode SerialNumber</div>
+					</div>
+					<div class="d-grid">
+						<button type="submit" class="btn btn-primary btn-lg">🚀 Enter as Student</button>
+					</div>
+				</form>
+			</div>
+		</div>
+		
+		<!-- Quick Browse Option -->
+		<div class="text-center mt-4">
+			<p class="text-muted">Want to browse items without logging in?</p>
+			<a href="{% url 'item_list' %}" class="btn btn-outline-info">🔍 Browse Lost & Found Items</a>
+		</div>
+		
+		<!-- Admin Access -->
+		<div class="card mt-4">
+			<div class="card-header bg-warning text-white">
+				<h5 class="mb-0">👨‍💼 Administrator Access</h5>
+			</div>
+			<div class="card-body">
+				<p class="text-muted mb-3">Administrators can access the admin panel to verify items and manage the system.</p>
+				<a href="{% url 'login' %}" class="btn btn-warning">🔑 Admin Login</a>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}

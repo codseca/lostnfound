@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Claim Item - {{ item.name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+	<div class="col-md-8">
+		<div class="card">
+			<div class="card-header bg-success text-white">
+				<h4 class="mb-0">📦 Claim Item</h4>
+			</div>
+			<div class="card-body">
+				<div class="row">
+					<div class="col-md-4">
+						{% if item.photo %}
+						<img src="{{ item.photo.url }}" class="img-fluid rounded" alt="{{ item.name }}">
+						{% endif %}
+					</div>
+					<div class="col-md-8">
+						<h5>{{ item.name }}</h5>
+						<p class="text-muted">{{ item.description }}</p>
+						
+						<div class="alert alert-info">
+							<h6>📋 Item Details:</h6>
+							<ul class="mb-0">
+								<li><strong>Category:</strong> {{ item.get_category_display }}</li>
+								{% if item.location_found %}
+								<li><strong>Found at:</strong> {{ item.location_found }}</li>
+								{% endif %}
+								{% if item.unique_features %}
+								<li><strong>Unique Features:</strong> {{ item.unique_features }}</li>
+								{% endif %}
+							</ul>
+						</div>
+					</div>
+				</div>
+				
+				<hr>
+				
+				<div class="alert alert-warning">
+					<h6>⚠️ Important Information:</h6>
+					<ul class="mb-0">
+						<li>Please make sure this item belongs to you before claiming</li>
+						<li>You will need to contact the finder to arrange pickup</li>
+						<li>Claiming an item is final - you cannot unclaim it</li>
+						<li>Contact information will be provided after claiming</li>
+					</ul>
+				</div>
+				
+				<form method="post">
+					{% csrf_token %}
+					<div class="form-check mb-3">
+						<input class="form-check-input" type="checkbox" id="confirm" required>
+						<label class="form-check-label" for="confirm">
+							I confirm that this item belongs to me and I understand the claiming process
+						</label>
+					</div>
+					
+					<div class="d-grid gap-2 d-md-flex">
+						<button type="submit" name="confirmation" value="yes" class="btn btn-success btn-lg" id="claimBtn" disabled>
+							📦 Yes, Claim This Item
+						</button>
+						<button type="submit" name="confirmation" value="no" class="btn btn-outline-secondary btn-lg">
+							❌ Cancel
+						</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+document.getElementById('confirm').addEventListener('change', function() {
+	document.getElementById('claimBtn').disabled = !this.checked;
+});
+</script>
+{% endblock %}

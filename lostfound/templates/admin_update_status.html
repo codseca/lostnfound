@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Update Item Status{% endblock %}
+{% block content %}
+<h1>Update Status: {{ item.name }}</h1>
+
+<div class="row">
+	<div class="col-md-6">
+		<div class="card">
+			<div class="card-body">
+				<h5 class="card-title">Current Item Status</h5>
+				<p><strong>Name:</strong> {{ item.name }}</p>
+				<p><strong>Type:</strong> 
+					<span class="badge bg-{% if item.status == 'lost' %}danger{% else %}success{% endif %}">
+						{{ item.status|title }}
+					</span>
+				</p>
+				<p><strong>Admin Status:</strong> 
+					<span class="badge bg-warning">{{ item.get_admin_status_display }}</span>
+				</p>
+				{% if item.verified_at %}
+				<p><strong>Verified at:</strong> {{ item.verified_at|date:"M d, Y H:i" }}</p>
+				{% endif %}
+				{% if item.claimed_by %}
+				<p><strong>Claimed by:</strong> {{ item.claimed_by.username }}</p>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+	<div class="col-md-6">
+		<form method="post">
+			{% csrf_token %}
+			<div class="card">
+				<div class="card-body">
+					<h5 class="card-title">Update Admin Status</h5>
+					<div class="mb-3">
+						<label class="form-label">New Status:</label>
+						<select name="admin_status" class="form-select">
+							<option value="pending" {% if item.admin_status == 'pending' %}selected{% endif %}>Pending Verification</option>
+							<option value="verified" {% if item.admin_status == 'verified' %}selected{% endif %}>Verified by Admin</option>
+							<option value="claimed" {% if item.admin_status == 'claimed' %}selected{% endif %}>Item Claimed</option>
+							<option value="closed" {% if item.admin_status == 'closed' %}selected{% endif %}>Case Closed</option>
+						</select>
+					</div>
+					<button type="submit" class="btn btn-primary">Update Status</button>
+				</div>
+			</div>
+		</form>
+	</div>
+</div>
+
+<div class="mt-3 text-center">
+	<a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+{% endblock %}

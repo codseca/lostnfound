@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}Lost & Found - Items{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+	<h1>🏫 Campus Lost & Found</h1>
+	{% if user.is_authenticated %}
+		<a class="btn btn-primary" href="{% url 'add_item' %}">
+			<i class="bi bi-plus-circle"></i> Report Item
+		</a>
+	{% else %}
+		<div>
+			<a href="{% url 'login' %}" class="btn btn-outline-primary">Login</a>
+			<a href="{% url 'signup' %}" class="btn btn-primary">Signup</a>
+		</div>
+	{% endif %}
+</div>
+
+<!-- Search and Filter Section -->
+<div class="card mb-4">
+	<div class="card-body">
+		<form method="get" class="row g-3">
+			<div class="col-md-4">
+				<label class="form-label">Search Items</label>
+				<input type="text" class="form-control" name="search" value="{{ search_query }}" placeholder="Search by name, description...">
+			</div>
+			<div class="col-md-3">
+				<label class="form-label">Category</label>
+				<select class="form-select" name="category">
+					<option value="">All Categories</option>
+					{% for value, label in categories %}
+						<option value="{{ value }}" {% if category_filter == value %}selected{% endif %}>{{ label }}</option>
+					{% endfor %}
+				</select>
+			</div>
+			<div class="col-md-3">
+				<label class="form-label">Type</label>
+				<select class="form-select" name="status">
+					<option value="">All Types</option>
+					<option value="lost" {% if status_filter == 'lost' %}selected{% endif %}>Lost Items</option>
+					<option value="found" {% if status_filter == 'found' %}selected{% endif %}>Found Items</option>
+				</select>
+			</div>
+			<div class="col-md-2">
+				<label class="form-label">&nbsp;</label>
+				<button type="submit" class="btn btn-outline-primary d-block w-100">Search</button>
+			</div>
+		</form>
+	</div>
+</div>
+
+{% if messages %}
+	{% for message in messages %}
+		<div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+			{{ message }}
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+	{% endfor %}
+{% endif %}
+
+<div class="row">
+	{% for item in items %}
+	<div class="col-md-6 mb-4">
+		<div class="card h-100 shadow-sm">
+			{% if item.photo %}
+			<img src="{{ item.photo.url }}" class="card-img-top" alt="{{ item.name }}" style="height: 200px; object-fit: cover; cursor: pointer;" onclick="window.location.href='{% url 'item_detail' item.id %}'">
+			{% endif %}
+			<div class="card-body d-flex flex-column">
+				<h5 class="card-title">
+					<a href="{% url 'item_detail' item.id %}" class="text-decoration-none">{{ item.name }}</a>
+				</h5>
+				<p class="card-text text-muted">{{ item.description|truncatewords:20 }}</p>
+				
+				<div class="mb-2">
+					<span class="badge bg-{% if item.status == 'lost' %}danger{% else %}success{% endif %} me-1">
+						{% if item.status == 'lost' %}🔍 Lost{% else %}✅ Found{% endif %}
+					</span>
+					<span class="badge bg-{% if item.admin_status == 'pending' %}warning{% elif item.admin_status == 'verified' %}success{% elif item.admin_status == 'claimed' %}primary{% else %}secondary{% endif %}">
+						{% if item.admin_status == 'pending' %}⏳ Pending{% elif item.admin_status == 'verified' %}✅ Verified{% elif item.admin_status == 'claimed' %}📦 Claimed{% else %}❌ Closed{% endif %}
+					</span>
+					<span class="badge bg-info">{{ item.get_category_display }}</span>
+				</div>
+				
+				{% if item.location_found or item.location_lost %}
+				<p class="small text-muted mb-2">
+					📍 {% if item.status == 'found' and item.location_found %}Found at: {{ item.location_found }}{% elif item.status == 'lost' and item.location_lost %}Lost at: {{ item.location_lost }}{% endif %}
+				</p>
+				{% endif %}
+				
+				<small class="text-muted mb-3">
+					👤 Posted by {{ item.user.username }} • {{ item.created_at|date:"M d, Y" }}
+				</small>
+				
+				<div class="mt-auto">
+					<div class="d-flex gap-2">
+						<a href="{% url 'item_detail' item.id %}" class="btn btn-sm btn-outline-primary">View Details</a>
+						
+						{% if item.status == 'found' and item.admin_status == 'verified' and user.is_authenticated %}
+							<a href="{% url 'claim_item' item.id %}" class="btn btn-sm btn-success">Claim Item</a>
+						{% endif %}
+						
+						{% if item.status == 'lost' and item.contact_email and user.is_authenticated %}
+							<a href="{% url 'contact_owner' item.id %}" class="btn btn-sm btn-outline-info">Contact</a>
+						{% endif %}
+						
+						{% if user == item.user or user.is_superuser %}
+							<a class="btn btn-sm btn-outline-danger" href="{% url 'delete_item' item.id %}" onclick="return confirm('Are you sure?')">Delete</a>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	{% empty %}
+	<div class="col-12">
+		<div class="alert alert-info text-center py-5">
+			<h4>🔍 No items found</h4>
+			<p class="mb-3">No items match your search criteria. Try adjusting your filters or be the first to report an item!</p>
+			{% if user.is_authenticated %}
+				<a href="{% url 'add_item' %}" class="btn btn-primary btn-lg">📝 Report New Item</a>
+			{% else %}
+				<a href="{% url 'signup' %}" class="btn btn-primary btn-lg">Sign up to Report Items</a>
+			{% endif %}
+		</div>
+	</div>
+	{% endfor %}
+</div>
+
+{% if items %}
+<div class="mt-4 text-center">
+	<small class="text-muted">Found {{ items|length }} item{{ items|length|pluralize }}</small>
+</div>
+{% endif %}
+{% endblock %}
